@@ -99,7 +99,7 @@ async function start() {
       const p = parseFloat(section.style.getPropertyValue('--p')) || 0;
       smx += (mx - smx) * 0.06; smy += (my - smy) * 0.06;
       for (const c of cubes) {
-        if (c.fly) {                                   // one cube flies past the camera, as in the reference
+        if (c.fly) {                                   // one cube flies past the camera
           const f = THREE.MathUtils.clamp((p - 0.36) / 0.26, 0, 1);
           c.g.visible = f > 0.001 && f < 0.999;
           c.g.position.set(c.base.x - f * 5.5, c.base.y - f * 2.6, f * f * (DIST - 2));

@@ -86,7 +86,7 @@
   if (reduce) root.classList.add('ready'); else requestAnimationFrame(count);
   setTimeout(() => { done = true; root.classList.add('ready'); }, 6000);      // background tabs pause the counter
 
-  /* ---------- project wall: 13 slots laid out like the reference (x, y, width, height in % of the set) ---------- */
+  /* ---------- project wall: 13 slots (x, y, width, height in % of the set) ---------- */
   //   top tier: three large cards; middle: a large card each side and a curved row of small cards behind the figure;
   //   bottom: a large card each side. ry/rz turn each card so the wall wraps round the viewer.
   const SLOTS = [
@@ -161,7 +161,7 @@
   if (sparks && !reduce) {
     for (let i = 0; i < 80; i++) {
       const d = document.createElement('i'), r = Math.random;
-      const x = r() < .5 ? r() * 38 : 62 + r() * 38;            // mostly either side of the figure, as in the reference
+      const x = r() < .5 ? r() * 38 : 62 + r() * 38;            // mostly either side of the figure
       d.style.cssText = `--sx:${x.toFixed(1)};--sy:${(r() * 34).toFixed(1)};--sz:${(1.5 + r() * 3.5).toFixed(1)}px;--sd:${(2.8 + r() * 3).toFixed(2)}s;--sdl:${(-r() * 5).toFixed(2)}s`;
       sparks.appendChild(d);
     }
@@ -204,7 +204,7 @@
     b.addEventListener('pointerleave', () => { held = -1; }); b.addEventListener('blur', () => { held = -1; });
   });
   setActive(items.length - 1);
-  // the order the hand visits the years as you scroll, after it first rests on the newest one (as in the reference)
+  // the order the hand visits the years as you scroll, after it first rests on the newest one
   const SWEEP = [3, 2, 0, 1, 4];
 
   /* ---------- scroll: each pinned scene gets --p, --in and --out ---------- */

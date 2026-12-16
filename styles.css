@@ -62,7 +62,7 @@ button{font:inherit;color:inherit}
 /* ---------- scenes: tall section, pinned stage ---------- */
 .scene{position:relative;height:240vh}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;opacity:calc(var(--in) * (1 - var(--out)))}
-/* every 3D scene is composed on a 16:9 set (like the reference frame) that fits the screen and sits on its bottom edge.
+/* every 3D scene is composed on a 16:9 set that fits the screen and sits on its bottom edge.
    Inside a set, 1cqw = 1% of the set's width, so the composition keeps its proportions on any desktop screen. */
 .set{position:absolute;left:50%;bottom:0;width:min(100vw,177.78vh);height:min(56.25vw,100vh);transform:translateX(-50%);container-type:size}
 .kicker{font:500 .6875rem/1 var(--label);letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
@@ -134,7 +134,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- 02 tools: the creative universe ---------- */
 .universe .stage{background:radial-gradient(40% 36% at 50% 48%,rgba(150,24,30,.24),transparent 70%),radial-gradient(80% 50% at 50% 104%,rgba(255,106,43,.13),transparent 60%),#070404}
-/* scroll timeline (reference 6.0s to 9.3s): the scene arrives complete, the neon ribbon draws itself from the left
+/* scroll timeline: the scene arrives complete, the neon ribbon draws itself from the left
    and loops round the figure, a cube flies past the camera, sparks drift up from the floor, the camera dollies in */
 .universe{--rbp:clamp(0,(var(--p) - .04) / .56,1);--sp:clamp(0,(var(--p) - .45) / .15,1);--fly:clamp(0,(var(--p) - .36) / .26,1);--dolly:var(--p)}
 .cam{position:absolute;inset:0;transform:scale(calc(1 + var(--dolly) * .12)) translateY(calc(var(--dolly) * -1.5cqw));transform-origin:50% 55%}
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- 03 journey: a journey through time ---------- */
 .journey .stage{background:radial-gradient(38% 34% at 38% 92%,rgba(255,140,60,.2),transparent 70%),radial-gradient(30% 36% at 64% 8%,rgba(255,170,90,.07),transparent 70%),linear-gradient(180deg,#0A0605,#170D08)}
-/* scroll timeline (reference 9.6s to 14.0s): the rail draws, the dial and hands appear, years and cards come in
+/* scroll timeline: the rail draws, the dial and hands appear, years and cards come in
    left to right, the figure and floor rings appear, then the hand turns red and jumps between the years */
 .journey{--rail:clamp(0,(var(--p) - .02) / .12,1);--dial:clamp(0,(var(--p) - .08) / .08,1);--fig:clamp(0,(var(--p) - .27) / .08,1);
   --txt:clamp(0,(var(--p) - .33) / .06,1);--fl:clamp(0,(var(--p) - .38) / .04,1)}
@@ -245,7 +245,7 @@ button{font:inherit;color:inherit}
 /* ---------- 04 work: a curved wall of projects ---------- */
 .work .stage{background:radial-gradient(44% 34% at 50% 86%,rgba(255,106,43,.14),transparent 70%),radial-gradient(50% 44% at 50% 40%,rgba(150,24,30,.12),transparent 70%),#060404}
 .work .set{perspective:90cqw;perspective-origin:50% 44%}
-/* scroll timeline (reference 14.5s to 18.0s): a tiny cluster of cards far away, the camera flies in until the
+/* scroll timeline: a tiny cluster of cards far away, the camera flies in until the
    wall wraps the screen, the figure appears on the ring, the titles fade in, then a slow dolly */
 .work{--w:clamp(0,(var(--p) - .05) / .28,1);--wp:clamp(0,(var(--p) - .45) / .55,1);--wfig:clamp(0,(var(--p) - .28) / .08,1);--wtxt:clamp(0,(var(--p) - .34) / .06,1)}
 .work .scene-title,.work .side{opacity:var(--wtxt)}
