@@ -109,6 +109,7 @@ button{font:inherit;color:inherit}
 .chip::before,.chip::after{content:"•";margin:0 4px}
 .chip-a{left:calc(var(--gutter) + 12px);top:62%}
 .chip-b{right:calc(var(--gutter) + 40px);top:31%}
+.chip-c{right:calc(var(--gutter) + 40px);top:66%}
 .tris{position:absolute;top:38%;z-index:5;display:grid;gap:clamp(10px,2.2vh,20px)}
 .tris-l{left:calc(var(--gutter) + 14px)}.tris-r{right:calc(var(--gutter) + 14px)}
 .tris i{width:0;height:0;border-left:8px solid var(--ink);border-top:5px solid transparent;border-bottom:5px solid transparent}
@@ -344,6 +345,7 @@ html:not(.js) .glitch{display:none}
   .dots{display:none}
   .welcome{top:13%;letter-spacing:.22em}
   .chip-a{top:57%}.chip-b{top:27%;right:calc(var(--gutter) + 6px)}
+  .chip-c{top:auto;bottom:7%;right:auto;left:50%;transform:translateX(-50%)}
   .tris{display:none}
   .hero-role{left:0;right:0;bottom:auto;top:19%;text-align:center;font-size:.5625rem;letter-spacing:.22em}
   .scroll-hint{display:none}
