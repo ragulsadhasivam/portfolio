@@ -2,180 +2,258 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const flat = matchMedia('(max-width: 860px)');          // phones: scenes do not pin
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-  /* ---------- reveals: on entering view, or at once if already scrolled past ---------- */
-  const rv = $$('.rv');
-  if ('IntersectionObserver' in window && !reduce) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); io.unobserve(e.target); }
-      });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    rv.forEach((el) => io.observe(el));
-  } else rv.forEach((el) => el.classList.add('in'));
+  /* ---------- WORKS: every card on the project wall comes from this list ----------
+     To add a video edit: put the file in assets/video/ (and a poster frame in assets/img/),
+     then replace one of the `soon: true` entries below with
+       { kind: 'Video editing', title: 'Your title', year: '2026', client: '...', tools: '...',
+         brief: '...', made: '...', video: 'assets/video/your-file.mp4', poster: 'assets/img/your-poster.jpg' }
+     `row: 0` is the top tier of the wall, `row: 1` the middle tier and `row: 2` the lowest tier. */
+  const WORKS = [
+    { row: 0, kind: 'App splash screen', title: 'Nuclyo Splash Screen', year: '2026', client: 'Nuclyo CleanTech', time: '4 weeks', tools: 'After Effects, Lottie, Figma',
+      brief: 'A launch animation for a smart clean-tech mobile app, the first moment a user has with the product.',
+      made: 'Organic vector motion that hands off directly into biometric authentication, so the launch and the sign-in step read as one continuous flow.',
+      video: 'assets/video/nuclyo-splash-screen.mp4', poster: 'assets/img/poster-nuclyo-splash-screen.jpg' },
+    { row: 0, kind: 'Loader animation', title: 'Nuclyo Logo Loader', year: '2026', client: 'Nuclyo CleanTech', time: '3 weeks', tools: 'After Effects, Lottie, Figma',
+      brief: 'A branded loader to replace the generic circular spinner.',
+      made: 'A rhythmic vector animation whose motion reflects sensor connection and air-health data, exported as Lottie JSON for use across mobile and web.',
+      video: 'assets/video/nuclyo-loader-anim.mp4', poster: 'assets/img/poster-nuclyo-loader-anim.jpg' },
+    { row: 0, kind: 'Device pairing feedback', title: 'Nuclyo Bluetooth Pairing', year: '2025', client: 'Nuclyo CleanTech', time: '3 weeks', tools: 'After Effects, Lottie, Figma',
+      brief: 'Feedback that reassures users while an IoT device is discovered and connected.',
+      made: 'A radar-wave pulse with radial easing that walks the user through detection, handshake and confirmed connection.',
+      video: 'assets/video/nuclyo-bluetooth-anim.mp4', poster: 'assets/img/poster-nuclyo-bluetooth-anim.jpg' },
+    { row: 0, kind: 'Loading micro-interaction', title: 'RYDYT Outline Loader', year: '2025', client: 'RYDYT Mobility', time: '2 weeks', tools: 'After Effects, Lottie, SVG, Figma',
+      brief: 'A loading state for telemetry loading, GPS lock and bike Bluetooth pairing.',
+      made: 'An outline that traces the RYDYT badge on continuous stroke trim paths, so the loop repeats without a visible jump.',
+      video: 'assets/video/rydyt-outline-loader.mp4', poster: 'assets/img/poster-rydyt-outline-loader.jpg' },
+    { row: 0, kind: 'Navigation display motion', title: 'RYDYT Compass HUD', year: '2025', client: 'RYDYT Mobility', time: '4 weeks', tools: 'After Effects, Figma',
+      brief: 'A directional compass for a motorcycle handlebar display, meant to be read in a quick glance at speed.',
+      made: 'Smooth rotation and a waypoint pulse that keep the rider oriented without distraction, with a high-contrast night mode.',
+      video: 'assets/video/rydyt-compass-anim.mp4', poster: 'assets/img/poster-rydyt-compass-anim.jpg' },
+    { row: 0, kind: 'Brand motion identity', title: 'RYDYT Brand Motion', year: '2025', client: 'RYDYT Mobility', time: '4 weeks', tools: 'After Effects, Illustrator, Premiere Pro',
+      brief: 'A kinetic brand identity for a smart electric two-wheeler ecosystem.',
+      made: 'Bold dimensional typography combined with brand reveals, logo morphing and motion guidelines for campaign launches, app openers and showroom displays.',
+      video: 'assets/video/rydyt-branding.mp4', poster: 'assets/img/poster-rydyt-branding.jpg' },
+    // ----- video editing -----
+    { row: 1, kind: 'Video editing · Product reel', title: 'RYDYT Create Ride', year: '2026', client: 'RYDYT Mobility',
+      brief: 'A vertical product reel for the RYDYT app showing how a group ride is planned and started.',
+      made: 'An edit that moves from a group-chat problem to the app\'s ride-creation screen and closes on the RYDYT brand and call to action.',
+      video: 'assets/video/edits/rydyt-create-ride.mp4', poster: 'assets/img/edits/rydyt-create-ride.jpg' },
+    { row: 1, kind: 'Video editing · Promo reel', title: 'RYDYT Promo Reel', year: '2026', client: 'RYDYT Mobility',
+      brief: 'A vertical promo reel for the RYDYT app.',
+      made: 'A dark, kinetic edit that walks through inviting riders, planning a route and the "Invite. Ride. Talk. Track." promise.',
+      video: 'assets/video/edits/rydyt-promo.mp4', poster: 'assets/img/edits/rydyt-promo.jpg' },
+    { row: 1, kind: 'Video editing · Event promo', title: 'TORF MX Cup 2026 · R17', year: '2026', client: 'The Off-Road Factory',
+      brief: 'A vertical promo for the TORF MX Cup 2026 motocross event in Shankarpally, Hyderabad.',
+      made: 'A race-day edit of riding footage with the event badge, a "Don\'t miss the race" call to action and a sponsor end card.',
+      video: 'assets/video/edits/torf-mx-cup-r17.mp4', poster: 'assets/img/edits/torf-mx-cup-r17.jpg' },
+    { row: 1, kind: 'Video editing · Event film', title: 'TORF MX Cup 2026 · R18', year: '2026', client: 'The Off-Road Factory',
+      brief: 'A landscape film for the TORF MX Cup 2026 with riders and organisers.',
+      made: 'Interviews cut together with track footage under the event badge.',
+      video: 'assets/video/edits/torf-mx-cup-r18.mp4', poster: 'assets/img/edits/torf-mx-cup-r18.jpg' },
+    { row: 2, kind: 'Video editing · Event promo', title: 'TORF MX Cup 2026 · R19', year: '2026', client: 'The Off-Road Factory',
+      brief: 'A vertical promo for the TORF MX Cup 2026, in association with RYDYT.',
+      made: 'Riding footage from the track ending on the event title card with date and venue.',
+      video: 'assets/video/edits/torf-mx-cup-r19.mp4', poster: 'assets/img/edits/torf-mx-cup-r19.jpg' },
+    { row: 2, kind: 'Video editing · Workshop reel', title: 'Moto40 · YZ250', year: '2026', client: 'Moto40',
+      brief: 'A narrated workshop reel about servicing a Yamaha YZ250.',
+      made: 'Walk-around footage with word-by-word captions and animated service-step graphics.',
+      video: 'assets/video/edits/moto40-yz250.mp4', poster: 'assets/img/edits/moto40-yz250.jpg' },
+    { row: 2, kind: 'Video editing · Workshop reel', title: 'Moto40 · Tiger 800', year: '2026', client: 'Moto40',
+      brief: 'A narrated workshop reel about repairing the starter motor on a Triumph Tiger 800.',
+      made: 'First-person workshop footage with word-by-word captions and on-screen callouts.',
+      video: 'assets/video/edits/moto40-tiger-800.mp4', poster: 'assets/img/edits/moto40-tiger-800.jpg' },
+  ];
 
-  /* ---------- nav: solid after the hero, current section ---------- */
-  const nav = $('.nav'), hero = $('.hero');
-  const onScroll = () => nav.classList.toggle('solid', scrollY > hero.offsetHeight - 90);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  /* ---------- loader: wait for fonts and the hero picture, then start the intro ---------- */
+  const num = $('#loader-num'), hero = $('.person');
+  let shown = 0, target = 30, done = false;
+  const finish = () => { target = 100; };
+  const waits = [document.fonts ? document.fonts.ready : Promise.resolve(),
+    hero && !hero.complete ? new Promise((r) => { hero.addEventListener('load', r); hero.addEventListener('error', r); }) : Promise.resolve()];
+  Promise.all(waits).then(finish); setTimeout(finish, 3500);                 // never hang on a slow network
+  const count = () => {
+    shown += Math.max(1, (target - shown) * 0.12); if (shown > target) shown = target;
+    if (num) num.textContent = String(Math.round(shown)).padStart(3, '0');
+    root.style.setProperty('--load', (shown / 100).toFixed(3));
+    if (shown >= 100 && !done) { done = true; root.classList.add('ready'); return; }
+    requestAnimationFrame(count);
+  };
+  if (reduce) root.classList.add('ready'); else requestAnimationFrame(count);
+  setTimeout(() => { done = true; root.classList.add('ready'); }, 6000);      // background tabs pause the counter
+
+  /* ---------- project wall: 13 slots laid out like the reference (x, y, width, height in % of the set) ---------- */
+  //   top tier: three large cards; middle: a large card each side and a curved row of small cards behind the figure;
+  //   bottom: a large card each side. ry/rz turn each card so the wall wraps round the viewer.
+  const SLOTS = [
+    { x: 36.5, y: 8, w: 25, h: 27, ry: 0, rz: 0 },       // top centre
+    { x: 16.5, y: 13, w: 17, h: 24, ry: 26, rz: -6 },    // top left
+    { x: 64, y: 12, w: 18, h: 24, ry: -26, rz: 6 },      // top right
+    { x: 6, y: 33, w: 18, h: 24, ry: 34, rz: -4 },       // middle far left
+    { x: 76, y: 32, w: 18, h: 25, ry: -34, rz: 4 },      // middle far right
+    { x: 10, y: 59, w: 18, h: 23, ry: 28, rz: 2 },       // bottom left
+    { x: 26, y: 42, w: 9.5, h: 16, ry: 22, rz: 0 },      // small row, left to right
+    { x: 36, y: 45, w: 7.5, h: 12.5, ry: 12, rz: 0 },
+    { x: 44, y: 46, w: 5.8, h: 10.5, ry: 5, rz: 0 },
+    { x: 50.2, y: 46, w: 5.8, h: 10.5, ry: -5, rz: 0 },
+    { x: 56.5, y: 45, w: 7.5, h: 12.5, ry: -12, rz: 0 },
+    { x: 64.5, y: 42, w: 9.5, h: 16, ry: -22, rz: 0 },
+    { x: 72, y: 59, w: 18, h: 23, ry: -28, rz: -2 },     // bottom right
+  ];
+  const wall = $('#wall');
+  WORKS.forEach((w, i) => {
+    const s = SLOTS[i % SLOTS.length], b = document.createElement('button');
+    b.type = 'button'; b.className = 'card' + (w.soon ? ' soon' : '');
+    b.style.cssText = `--x:${s.x};--y:${s.y};--cw:${s.w};--ch:${s.h};--ry:${s.ry};--rz:${s.rz}`;
+    b.innerHTML = (w.poster ? `<img src="${w.poster}" alt="" loading="lazy" decoding="async">` : '') +
+      `<span class="card-t"><b>${w.title}</b><span>${w.kind}${w.year ? ' · ' + w.year : ''}</span></span>` +
+      `<span class="card-n">${w.soon ? 'Coming soon' : 'Open'}</span>`;
+    b.setAttribute('aria-label', `${w.title}, ${w.kind}${w.soon ? ', coming soon' : ''}`);
+    b.addEventListener('click', () => openWork(w, b));
+    wall.appendChild(b);
+  });
+
+  /* ---------- project viewer ---------- */
+  const viewer = $('#viewer'), vMedia = $('#v-media'), vKind = $('#v-kind'), vTitle = $('#v-title'), vFacts = $('#v-facts'), vBody = $('#v-body');
+  let lastFocus = null;
+  const text = (tag, t) => { const e = document.createElement(tag); e.textContent = t; return e; };
+  function openWork(w, from) {
+    lastFocus = from; vMedia.textContent = ''; vFacts.textContent = ''; vBody.textContent = '';
+    vKind.textContent = w.kind; vTitle.textContent = w.title;
+    if (w.video) {
+      const v = document.createElement('video');
+      v.src = w.video; if (w.poster) v.poster = w.poster;
+      v.controls = true; v.loop = true; v.muted = true; v.playsInline = true; v.autoplay = !reduce;
+      v.setAttribute('aria-label', w.title);
+      vMedia.appendChild(v);
+    } else {
+      const d = document.createElement('div'); d.className = 'v-empty';
+      d.append(text('span', 'Coming soon'), text('span', 'This video edit is on its way.'));
+      vMedia.appendChild(d);
+    }
+    [['For', w.client], ['Year', w.year], ['Timeline', w.time], ['Tools', w.tools]].forEach(([k, v]) => {
+      if (!v) return; const d = document.createElement('div'); d.append(text('dt', k), text('dd', v)); vFacts.appendChild(d);
+    });
+    if (w.brief) vBody.append(text('h4', 'The brief'), text('p', w.brief));
+    if (w.made) vBody.append(text('h4', 'What I made'), text('p', w.made));
+    if (w.soon) vBody.append(text('p', 'New video editing work will appear here soon.'));
+    if (viewer.showModal) viewer.showModal(); else viewer.setAttribute('open', '');
+  }
+  const closeWork = () => { if (viewer.close) viewer.close(); else viewer.removeAttribute('open'); };
+  $('#v-close').addEventListener('click', closeWork);
+  viewer.addEventListener('click', (e) => { if (e.target === viewer) closeWork(); });       // click on the backdrop
+  viewer.addEventListener('close', () => { vMedia.textContent = ''; if (lastFocus) lastFocus.focus(); });
+
+  /* ---------- tools: 3D cubes (five plain faces behind each front face), loose cubes, sparks ---------- */
+  const debris = $('#debris');
+  [[40, 29, 2.4], [30, 47, 1.8], [57, 35, 2], [45, 63, 2.6], [37, 71, 3.4], [57, 71, 3.8], [66, 80, 3.6], [61, 64, 1.8], [89, 68, 2.6], [92, 28, 1.8], [8, 61, 2.4], [42, 84, 2.2], [72, 90, 2], [50, 24, 1.6]]
+    .forEach(([x, y, sz], i) => {
+      const t = document.createElement('span'); t.className = 'tile';
+      t.style.cssText = `--x:${x};--y:${y};--s:${sz};--rx:${(i * 37) % 50 - 25};--ry:${(i * 53) % 70 - 35};--rz:${(i * 29) % 40 - 20};--d:${2 + (i % 5)}`;
+      t.innerHTML = '<span class="fc f"></span>'; debris.appendChild(t);
+    });
+  $$('.universe .tile').forEach((t) => ['bk', 'l', 'r', 't', 'b'].forEach((k) => { const f = document.createElement('i'); f.className = 'fc ' + k; t.appendChild(f); }));
+  const sparks = $('#sparks');
+  if (sparks && !reduce) {
+    for (let i = 0; i < 80; i++) {
+      const d = document.createElement('i'), r = Math.random;
+      const x = r() < .5 ? r() * 38 : 62 + r() * 38;            // mostly either side of the figure, as in the reference
+      d.style.cssText = `--sx:${x.toFixed(1)};--sy:${(r() * 34).toFixed(1)};--sz:${(1.5 + r() * 3.5).toFixed(1)}px;--sd:${(2.8 + r() * 3).toFixed(2)}s;--sdl:${(-r() * 5).toFixed(2)}s`;
+      sparks.appendChild(d);
+    }
+  }
+
+  /* ---------- journey: years on a curved rail, a clock hand that points at the active year ---------- */
+  // x, y (% of the set), year size and card width (cqw); the rail sags from top left and flattens out to the right
+  const JP = [[24, 27, 1.5, 11], [35, 35.1, 1.8, 12], [46, 40.9, 2.15, 13.2], [57, 44.3, 2.55, 14.4], [68, 45.5, 3.1, 16]];
+  const PIV = [64, 11];
+  const items = $$('.tl-item'), hand = $('#hand'), flare = $('#flare');
+  items.forEach((el, i) => { const [x, y, ys, w] = JP[i]; el.style.cssText += `;--x:${x};--y:${y};--ys:${ys};--w:${w}`; });
+  (() => {                                          // rail through the year dots, extended past both ends
+    const pts = JP.map(([x, y]) => [x * 16, y * 9]);
+    const f = pts[0], g = pts[1], l = pts[pts.length - 1], m = pts[pts.length - 2];
+    pts.unshift([f[0] - (g[0] - f[0]) * .9, f[1] - (g[1] - f[1]) * 1.3]);
+    pts.push([l[0] + (l[0] - m[0]) * 1.4, l[1] + (l[1] - m[1]) * .4]);
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += ` Q${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`;
+    }
+    const L = pts[pts.length - 1]; d += ` L${L[0].toFixed(1)},${L[1].toFixed(1)}`;
+    $('#rail').setAttribute('d', d); $('#rail-core').setAttribute('d', d);
+  })();
+  let active = -1, held = -1, hot = false;
+  const setActive = (i) => {
+    if (i === active) return; active = i;
+    items.forEach((el, k) => { el.classList.toggle('on', k === i && hot); $('.tl-btn', el).setAttribute('aria-pressed', String(k === i)); });
+    const [x, y] = JP[i], dx = x - PIV[0], dy = (y - PIV[1]) * .5625;           // in cqw: the set is 16:9
+    hand.style.setProperty('--ang', (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(2));
+    hand.style.setProperty('--len', Math.hypot(dx, dy).toFixed(2));
+    flare.style.setProperty('--fx', x); flare.style.setProperty('--fy', y);
+    if (hot) { flare.classList.toggle('pop', false); void flare.offsetWidth; flare.classList.add('pop'); }
+  };
+  const setHot = (h) => { if (h === hot) return; hot = h; hand.classList.toggle('hot', h); const a = active; active = -1; setActive(a < 0 ? items.length - 1 : a); };
+  items.forEach((el, i) => {
+    const b = $('.tl-btn', el);
+    const on = () => { held = i; setHot(true); setActive(i); };
+    b.addEventListener('pointerenter', on); b.addEventListener('focus', on); b.addEventListener('click', on);
+    b.addEventListener('pointerleave', () => { held = -1; }); b.addEventListener('blur', () => { held = -1; });
+  });
+  setActive(items.length - 1);
+  // the order the hand visits the years as you scroll, after it first rests on the newest one (as in the reference)
+  const SWEEP = [3, 2, 0, 1, 4];
+
+  /* ---------- scroll: each pinned scene gets --p, --in and --out ---------- */
+  const scenes = $$('.scene'), journey = $('#journey');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = innerHeight, pin = !flat.matches && !reduce;
+    scenes.forEach((s, idx) => {
+      if (!pin) { s.style.setProperty('--p', idx === 0 ? '0' : '1'); s.style.setProperty('--in', '1'); s.style.setProperty('--out', '0'); return; }   // phones: final state
+      const r = s.getBoundingClientRect(), span = Math.max(1, r.height - vh), p = clamp(-r.top / span);
+      s.style.setProperty('--p', p.toFixed(4));
+      // a scene fades in while it slides up over the one before, so there is never an empty screen between two scenes
+      s.style.setProperty('--in', idx === 0 ? '1' : clamp((vh - r.top) / (vh * 0.55)).toFixed(3));
+      s.style.setProperty('--out', '0');
+      // the hand rests on the newest year, then sweeps back to the first one
+      if (s === journey && held < 0) {
+        setHot(p > 0.38);
+        setActive(p < 0.4 ? items.length - 1 : SWEEP[Math.min(SWEEP.length - 1, Math.floor(clamp((p - 0.4) / 0.55) * SWEEP.length))]);
+      }
+    });
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', update);
+  if (flat.addEventListener) flat.addEventListener('change', update);
+  update();
+
+  /* ---------- pointer: the scenes lean a little towards the cursor ---------- */
+  if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let tx = 0, ty = 0, x = 0, y = 0, run = false;
+    const step = () => {
+      x += (tx - x) * 0.08; y += (ty - y) * 0.08;
+      root.style.setProperty('--mx', x.toFixed(3)); root.style.setProperty('--my', y.toFixed(3));
+      if (Math.abs(tx - x) + Math.abs(ty - y) > 0.002) requestAnimationFrame(step); else run = false;
+    };
+    addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; if (!run) { run = true; requestAnimationFrame(step); } }, { passive: true });
+  }
+
+  /* ---------- nav: current section; closing scene: glitch transition on arrival ---------- */
   if ('IntersectionObserver' in window) {
     const links = $$('.nav nav a');
     const so = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)));
     }), { rootMargin: '-45% 0px -50% 0px' });
-    ['work', 'about', 'craft', 'contact'].forEach((id) => { const s = document.getElementById(id); if (s) so.observe(s); });
-  }
-
-  /* ---------- scene depth: pointer + scroll, small and calm ---------- */
-  const scene = $('#scene');
-  if (scene && !reduce) {
-    $$('.layer', scene).forEach((l) => l.style.setProperty('--d', (parseFloat(l.dataset.depth) * 10).toFixed(2)));
-    let nx = 0, ny = 0, tick = false;
-    const apply = () => {
-      tick = false;
-      const sp = Math.min(1, scrollY / Math.max(1, hero.offsetHeight));
-      scene.style.setProperty('--px', (nx * 8).toFixed(2));
-      scene.style.setProperty('--py', (ny * 5 + sp * 36).toFixed(2));
-    };
-    const req = () => { if (!tick) { tick = true; requestAnimationFrame(apply); } };
-    hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); nx = ((e.clientX - r.left) / r.width) * 2 - 1; ny = ((e.clientY - r.top) / r.height) * 2 - 1; req(); }, { passive: true });
-    addEventListener('scroll', req, { passive: true });
-  }
-
-  /* ---------- videos: play only while visible, with a pause button on each ---------- */
-  const vids = $$('.clip video');
-  const userPaused = new WeakSet();
-  const setBtn = (v) => { const b = v.parentElement.querySelector('.vbtn'); if (!b) return; const playing = !v.paused; b.setAttribute('aria-pressed', String(playing)); b.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + v.getAttribute('aria-label').replace(/ animation| reel/, '')); };
-  vids.forEach((v) => {
-    v.addEventListener('play', () => setBtn(v)); v.addEventListener('pause', () => setBtn(v));
-    const b = v.parentElement.querySelector('.vbtn');
-    if (b) b.addEventListener('click', () => { if (v.paused) { userPaused.delete(v); v.play().catch(() => {}); } else { userPaused.add(v); v.pause(); } });
-    if (reduce) { v.pause(); setBtn(v); }
-  });
-  if ('IntersectionObserver' in window) {
-    const vo = new IntersectionObserver((entries) => entries.forEach((e) => {
-      const v = e.target;
-      if (e.isIntersecting && !reduce && !userPaused.has(v)) v.play().catch(() => {});
-      else if (!e.isIntersecting) v.pause();
-    }), { threshold: 0.4 });
-    vids.forEach((v) => vo.observe(v));
-  }
-
-  /* ---------- spoken walk-through ---------- */
-  const tourBtn = $('#tour'), guide = $('#guide'), gText = $('#guide-text'), gImg = $('#guide-img'), gStop = $('#guide-stop');
-  const talk = (on) => { if (window.scene3d) window.scene3d.setSpeaking(on); };
-  const setPose = (name) => { if (window.scene3d) window.scene3d.setPose(name); };
-  const FACE = { smile: 'face1', calm: 'face2', laugh: 'face3', think: 'face4', focus: 'face5' };
-  const STEPS = [
-    { t: '#top', pose: 'stand', face: 'smile', say: "Hi, I'm Ragul Sadhasivam, a motion and UI UX designer based in Karur, Tamil Nadu." },
-    { t: '#top', pose: 'point', face: 'focus', say: 'I design the screens of an app, then animate them in After Effects, so loaders, splash screens and pairing flows tell people what the product is doing.' },
-    { t: '#work', pose: 'stand', face: 'calm', say: 'This is my selected work: six pieces of interface motion for Nuclyo and RYDYT, from a splash screen that flows into sign-in, to a compass for a motorcycle display.' },
-    { t: '#about', pose: 'stand', face: 'smile', say: 'I work at Moai Consulting, designing in Figma and animating in After Effects, and I export Lottie files for developers.' },
-    { t: '#craft', pose: 'arms', face: 'think', say: 'To me, motion shows what a system is doing, directs attention, and makes transitions easy to follow.' },
-    { t: '#contact', pose: 'point', face: 'laugh', say: 'If you have an interface that should move, my email is right here. Thanks for listening.' },
-  ];
-  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-  let voices = [], run = 0, active = false, timer = 0;
-  const loadVoices = () => { voices = synth ? synth.getVoices() : []; };
-  if (synth) { loadVoices(); synth.addEventListener && synth.addEventListener('voiceschanged', loadVoices); }
-  function pickMale() {
-    const en = voices.filter((v) => /^en/i.test(v.lang));
-    for (const rx of [/rishi/i, /google uk english male/i, /daniel/i, /\balex\b/i, /microsoft (guy|ryan|david|mark|george)/i, /\bfred\b/i, /aaron|arthur|gordon|oliver|thomas/i, /\bmale\b/i]) {
-      const v = en.find((x) => rx.test(x.name)); if (v) return v;
-    }
-    return en[0] || null;
-  }
-  function stopTour() {
-    run++; active = false; clearTimeout(timer); synth && synth.cancel();
-    talk(false); setPose('stand');
-    tourBtn.setAttribute('aria-pressed', 'false'); tourBtn.querySelector('.tour-label').textContent = 'Hear the intro';
-    guide.hidden = true;
-  }
-  function goTo(sel) {
-    const el = document.querySelector(sel); if (!el) return;
-    if (sel === '#top') scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-    else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }
-  function startTour() {
-    const my = ++run; active = true;
-    tourBtn.setAttribute('aria-pressed', 'true'); tourBtn.querySelector('.tour-label').textContent = 'Stop the intro';
-    guide.hidden = false; const voice = synth ? pickMale() : null; let i = 0;
-    const next = () => {
-      if (my !== run) return;
-      if (i >= STEPS.length) { stopTour(); return; }
-      const s = STEPS[i++];
-      gText.textContent = s.say; gImg.src = 'assets/img/' + FACE[s.face] + '.png';
-      setPose(s.pose); talk(true); goTo(s.t);
-      if (!synth) { timer = setTimeout(next, 5500); return; }
-      const u = new SpeechSynthesisUtterance(s.say);
-      if (voice) { u.voice = voice; u.lang = voice.lang; }
-      u.rate = 0.96; u.pitch = 0.85;
-      u.onboundary = () => { if (window.scene3d) window.scene3d.pulse(); };
-      u.onend = () => { talk(false); setTimeout(next, 350); };
-      u.onerror = () => { if (my === run) stopTour(); };
-      synth.cancel(); synth.speak(u);
-    };
-    next();
-  }
-  tourBtn.addEventListener('click', () => (active ? stopTour() : startTour()));
-  gStop.addEventListener('click', stopTour);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && active) stopTour(); });
-  addEventListener('pagehide', stopTour);
-
-  /* ---------- avatar video: used when <body data-avatar-video="..."> is set.
-     The clip is drawn to a canvas and its flat terracotta background is keyed out (shadows kept as a multiply),
-     so the figure sits directly on the hero colour with no visible video edge. ---------- */
-  const vsrc = document.body.dataset.avatarVideo, av = $('#avatar-video'), cv = $('#avatar-canvas'), stage3d = $('#stage3d');
-  if (vsrc && av && stage3d) {
-    stage3d.classList.add('use-video'); hero.classList.add('has-video');
-    av.src = vsrc; av.hidden = false;
-    const ctx = cv && cv.getContext ? cv.getContext('2d', { willReadFrequently: true }) : null;
-    let bg = null, drawing = false;
-    const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-    const key = () => {
-      if (!ctx || av.readyState < 2) return;
-      const vw = av.videoWidth, vh = av.videoHeight; if (!vw) return;
-      // Key at the size the canvas is actually shown (capped at 1.5x for sharpness), not the full 1280x720:
-      // far fewer pixels to process per frame, which matters most on phones.
-      const want = Math.round(cv.clientWidth * Math.min(devicePixelRatio || 1, 1.5));
-      const w = want > 0 ? Math.min(vw, Math.max(480, want)) : vw, h = Math.round(w * vh / vw);
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      ctx.drawImage(av, 0, 0, w, h);
-      const img = ctx.getImageData(0, 0, w, h), d = img.data;
-      if (!bg) { // average a small corner patch instead of trusting one pixel
-        const p = ctx.getImageData(2, 2, 8, 8).data; let r = 0, g = 0, b = 0;
-        for (let i = 0; i < p.length; i += 4) { r += p[i]; g += p[i + 1]; b += p[i + 2]; }
-        const n = p.length / 4; bg = [r / n, g / n, b / n];
-      }
-      const br = bg[0], bgG = bg[1], bb = bg[2], bb2 = br * br + bgG * bgG + bb * bb;
-      const floorFrom = w * Math.floor(h * 0.80) * 4;
-      for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2];
-        const k = (r * br + g * bgG + b * bb) / bb2;
-        const er = r - k * br, eg = g - k * bgG, eb = b - k * bb;
-        const res = Math.sqrt(er * er + eg * eg + eb * eb);
-        const wgt = ((i >= floorFrom ? 1 - smooth(9, 24, res) : 1 - smooth(3.5, 10, res))) * smooth(0.5, 0.75, k);
-        if (wgt > 0) {
-          const a = k >= 1 ? 0 : 1 - k;            // shadows stay as a multiply over the hero colour
-          d[i + 3] = 255 * (1 - wgt + wgt * a);
-          const m = 1 - wgt; d[i] = r * m; d[i + 1] = g * m; d[i + 2] = b * m;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-    };
-    const loop = () => {
-      if (!drawing) return;
-      key();
-      if (av.requestVideoFrameCallback) av.requestVideoFrameCallback(loop); else requestAnimationFrame(loop);
-    };
-    const start = () => { if (!ctx) return; if (!drawing) { drawing = true; loop(); } };
-    const stop = () => { drawing = false; };
-    if (ctx) { stage3d.classList.add('use-canvas'); av.addEventListener('playing', start); av.addEventListener('pause', stop); av.addEventListener('loadeddata', key); av.addEventListener('seeked', key); }
-    if (reduce) { av.pause(); av.removeAttribute('loop'); }
-    else if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => { if (e.isIntersecting) av.play().catch(() => {}); else av.pause(); }, { threshold: 0.2 }).observe(stage3d);
-    } else av.play().catch(() => {});
-  }
+    ['home', 'universe', 'journey', 'work', 'about', 'contact'].forEach((id) => { const s = document.getElementById(id); if (s) so.observe(s); });
+    const fin = $('.finale'), nav = $('.nav');
+    new IntersectionObserver(([e]) => nav.classList.toggle('solid', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(fin);   // dark bar over the cream scene
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { fin.classList.add('in'); o.disconnect(); } }, { rootMargin: '0px 0px -50% 0px' }).observe(fin);   // once its top reaches mid-screen
+  } else $('.finale').classList.add('in');
 })();
