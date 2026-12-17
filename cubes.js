@@ -62,10 +62,18 @@ async function start() {
     const face = el.querySelector('.f');
     const logo = face && face.querySelector('.lg');
     if (logo) {
+      // the logo goes on all six faces, so a cube shows its tool whichever way it has turned
       const tex = faceTexture(logo, face.querySelector(':scope > span'), renderer);
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
-      plane.position.z = 0.501;
-      g.add(plane);
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false });
+      const geo = new THREE.PlaneGeometry(0.86, 0.86);
+      const Q = Math.PI / 2, o = 0.501;
+      [[0, 0, o, 0, 0], [0, 0, -o, 0, Math.PI], [o, 0, 0, 0, Q], [-o, 0, 0, 0, -Q], [0, o, 0, -Q, 0], [0, -o, 0, Q, 0]]
+        .forEach(([px, py, pz, rx, ry]) => {
+          const plane = new THREE.Mesh(geo, mat);
+          plane.position.set(px, py, pz);
+          plane.rotation.set(rx, ry, 0);
+          g.add(plane);
+        });
     }
     g.scale.setScalar(size);
     const base = new THREE.Vector3((x / 100 - 0.5) * W, -(y / 100 - 0.5) * H, 0);
@@ -121,10 +129,17 @@ async function start() {
 /* the front face: the tool's icon tile and its name, drawn once into a texture */
 function faceTexture(logo, label, renderer) {
   const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
+  const t = new THREE.CanvasTexture(c);
   const x = c.getContext('2d');
   const cs = getComputedStyle(logo);
   const cx = N / 2, iy = label ? 200 : N / 2, S = 232;
-  if (logo.classList.contains('fg')) {                       // Figma: five shapes
+  const svg = logo.querySelector('svg');
+  if (svg) {                                                  // vector icon tile (GitHub, Vercel, Blender, Spline)
+    x.fillStyle = cs.backgroundColor; x.beginPath(); x.roundRect(cx - S / 2, iy - S / 2, S, S, S * 0.22); x.fill();
+    const img = new Image(), k = S * 0.64;
+    img.onload = () => { x.drawImage(img, cx - k / 2, iy - k / 2, k, k); t.needsUpdate = true; };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  } else if (logo.classList.contains('fg')) {                       // Figma: five shapes
     const u = S / 3.4, left = cx - u, top = iy - u * 1.5;
     const pill = (px, py, col, r) => { x.fillStyle = col; x.beginPath(); x.roundRect(px, py, u, u, r); x.fill(); };
     pill(left, top, '#F24E1E', [u / 2, 0, 0, u / 2]); pill(left + u, top, '#FF7262', [0, u / 2, u / 2, 0]);
@@ -146,7 +161,7 @@ function faceTexture(logo, label, renderer) {
       x.fillText(words.slice(0, mid).join(' '), cx, 386); x.fillText(words.slice(mid).join(' '), cx, 444);
     } else x.fillText(line, cx, 404);
   }
-  const t = new THREE.CanvasTexture(c);
+  t.image = c; t.needsUpdate = true;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;

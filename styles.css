@@ -175,6 +175,8 @@ button{font:inherit;color:inherit}
 .lg{display:grid;place-content:center;width:calc(var(--s) * .4cqw);aspect-ratio:1;border-radius:22%;font:600 calc(var(--s) * .19cqw)/1 var(--label);letter-spacing:0}
 .ae{background:#00005B;color:#9A9AFF}.pr{background:#00005B;color:#9A9AFF}.ps{background:#001E36;color:#31A8FF}.ai{background:#330000;color:#FF9A00}
 .dr{background:#1B1B26;color:#FF6B5E}.lt{background:#00DDB3;color:#04221C}.an{background:var(--red);color:#fff}
+.gh{background:#24292F}.vc{background:#000;border:1px solid #333}.bl{background:#26272B}.sp{background:#131316}
+.lg svg{display:block;width:calc(var(--s) * .26cqw);height:calc(var(--s) * .26cqw)}
 .fg{grid-template-columns:repeat(2,1fr);place-content:stretch;background:none;border-radius:0;width:calc(var(--s) * .24cqw);aspect-ratio:2/3}
 .fg i{border-radius:50% 0 0 50%}
 .fg i:nth-child(1){background:#F24E1E}.fg i:nth-child(2){background:#FF7262;border-radius:0 50% 50% 0}
@@ -235,6 +237,7 @@ button{font:inherit;color:inherit}
 .tl-card b{margin-top:6cqi;font:600 max(14px,10cqi)/1 var(--label);color:var(--ink)}
 .tl-card em{margin:2.6cqi 0 3cqi;font:600 max(9px,5.4cqi)/1.25 var(--label);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
 .tl-card>span{padding-bottom:7cqi;font:400 max(9px,5cqi)/1.6 var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tl-item.on{z-index:20}
 .tl-item.on .yr{color:#fff;text-shadow:0 0 1cqw #FF5A2A,0 0 2.4cqw #FF3B1F;transform:scale(1.12)}
 .tl-item.on .tl-card{filter:sepia(.25) brightness(.92)}
 .tl-item.now .tl-card{filter:none;border-color:rgba(255,80,50,.85);box-shadow:0 0 2cqw rgba(255,60,30,.4),0 1.6cqw 3cqw rgba(0,0,0,.65)}
@@ -364,6 +367,7 @@ html:not(.js) .glitch{display:none}
   .tile .fc:not(.f){display:none}
   .fc.f{position:relative;transform:none;padding:22px 10px;gap:10px;border-radius:16px;border:1px solid rgba(255,255,255,.09)}
   .tile .f>span{font-size:.8125rem}.lg{width:52px;font-size:1.5rem}.fg{width:34px}
+  .lg svg{width:32px;height:32px}
   .universe .fig,.journey .fig,.work .fig{position:relative;left:auto;bottom:auto;display:block;height:min(56vh,460px);margin:8px auto 0;transform:none;opacity:1;translate:none;--lit:1}
   .fig img{-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);filter:none}
   .swipe-hint{display:block;margin:28px var(--gutter) 0;font:500 .6875rem/1 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
