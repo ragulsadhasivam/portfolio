@@ -168,10 +168,15 @@
   }
 
   /* ---------- journey: years on a curved rail, a clock hand that points at the active year ---------- */
+  // positions are worked out from however many years are in the HTML, so adding a year never breaks the scene:
   // x, y (% of the set), year size and card width (cqw); the rail sags from top left and flattens out to the right
-  const JP = [[24, 27, 1.5, 11], [35, 35.1, 1.8, 12], [46, 40.9, 2.15, 13.2], [57, 44.3, 2.55, 14.4], [68, 45.5, 3.1, 16]];
-  const PIV = [64, 11];
   const items = $$('.tl-item'), hand = $('#hand'), flare = $('#flare');
+  const n = items.length;
+  const JP = items.map((_, i) => {
+    const t = n > 1 ? i / (n - 1) : 1;
+    return [22 + 48 * t, 27 + 18.5 * (1 - (1 - t) ** 2), 1.4 + 1.7 * t ** 1.4, 10 + 5.5 * t];
+  });
+  const PIV = [64, 11];
   items.forEach((el, i) => { const [x, y, ys, w] = JP[i]; el.style.cssText += `;--x:${x};--y:${y};--ys:${ys};--w:${w}`; });
   (() => {                                          // rail through the year dots, extended past both ends
     const pts = JP.map(([x, y]) => [x * 16, y * 9]);
@@ -205,7 +210,7 @@
   });
   setActive(items.length - 1);
   // the order the hand visits the years as you scroll, after it first rests on the newest one
-  const SWEEP = [3, 2, 0, 1, 4];
+  const SWEEP = n === 6 ? [4, 3, 0, 1, 2, 5] : items.map((_, i) => i);
 
   /* ---------- scroll: each pinned scene gets --p, --in and --out ---------- */
   const scenes = $$('.scene'), journey = $('#journey');
@@ -230,6 +235,19 @@
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', update);
+  /* nav links: land each pinned scene where its content is already on screen, not on its empty first frame */
+  const LAND = { universe: 0.64, journey: 0.62, work: 0.55 };
+  const landOn = (id, smooth) => {
+    const s = document.getElementById(id);
+    if (!s || !(id in LAND) || flat.matches || reduce) return false;
+    scrollTo({ top: s.offsetTop + (s.offsetHeight - innerHeight) * LAND[id], behavior: smooth ? 'smooth' : 'auto' });
+    return true;
+  };
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href').slice(1);
+    if (landOn(id, true)) { e.preventDefault(); history.replaceState(null, '', '#' + id); }
+  }));
+  if (location.hash) addEventListener('load', () => landOn(location.hash.slice(1), false));
   if (flat.addEventListener) flat.addEventListener('change', update);
   update();
 
