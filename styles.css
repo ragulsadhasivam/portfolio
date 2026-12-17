@@ -61,7 +61,17 @@ button{font:inherit;color:inherit}
 
 /* ---------- scenes: tall section, pinned stage ---------- */
 .scene{position:relative;height:240vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;opacity:calc(var(--in) * (1 - var(--out)))}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* seams (desktop): each scene starts while the one before is still on screen and slides up over it. Its upper part is
+   see-through at first (--in rises from 0 to 1 as it arrives), so the old scene dissolves into the new one: no hard
+   line and no empty band between them. The closing scene arrives the same way. */
+@media (min-width:861px){
+  .scene + .scene,.scene + .finale{margin-top:-50vh}
+  .stage,.finale{-webkit-mask-image:linear-gradient(rgba(0,0,0,calc(var(--in,1) * var(--in,1) * var(--in,1))) 0,rgba(0,0,0,var(--in,1)) 25vh,#000 60vh);mask-image:linear-gradient(rgba(0,0,0,calc(var(--in,1) * var(--in,1) * var(--in,1))) 0,rgba(0,0,0,var(--in,1)) 25vh,#000 60vh)}
+}
+.stage::before,.stage::after{content:"";position:absolute;left:0;right:0;z-index:9;pointer-events:none;display:none}
+.stage::before{top:0;background:linear-gradient(#060303 15%,rgba(6,3,3,0))}
+.stage::after{bottom:0;background:linear-gradient(rgba(6,3,3,0),#060303 85%)}
 /* every 3D scene is composed on a 16:9 set that fits the screen and sits on its bottom edge.
    Inside a set, 1cqw = 1% of the set's width, so the composition keeps its proportions on any desktop screen. */
 .set{position:absolute;left:50%;bottom:0;width:min(100vw,177.78vh);height:min(56.25vw,100vh);transform:translateX(-50%);container-type:size}
@@ -325,7 +335,10 @@ button{font:inherit;color:inherit}
 .g-name{font:400 min(30vw,60vh)/.8 "Anton","Impact",sans-serif;color:#C8161E;transform:scaleY(1.5);filter:blur(5px)}
 .g-streak{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,40,40,.0) 0 2.4%,rgba(255,60,50,.55) 2.4% 3.1%,rgba(10,4,4,.85) 3.1% 6.2%,rgba(200,160,160,.35) 6.2% 6.8%,rgba(120,10,16,.7) 6.8% 9.9%,transparent 9.9% 13%);mix-blend-mode:hard-light}
 .g-streak.b{background:repeating-linear-gradient(90deg,transparent 0 5%,rgba(255,30,30,.6) 5% 5.6%,rgba(0,0,0,.7) 5.6% 8%,transparent 8% 11.7%);background-size:140% 100%}
-.js .finale.in .glitch{visibility:visible;animation:wipe 1.25s var(--ease) forwards}
+.js .finale .glitch{visibility:visible}
+.js .finale:not(.in) .g-name,.js .finale:not(.in) .g-streak{opacity:0}
+.js .finale .glitch::before{content:"";position:absolute;inset:0 0 auto;height:30vh;background:linear-gradient(#060303,rgba(6,3,3,0))}
+.js .finale.in .glitch{animation:wipe 1.25s var(--ease) forwards}
 .js .finale.in .g-streak{animation:jitter .42s steps(6) 2}
 .js .finale.in .g-name{animation:smear .55s steps(5) forwards}
 @keyframes wipe{0%,45%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
@@ -343,6 +356,10 @@ html:not(.js) .glitch{display:none}
   .nav-tag{font-size:.5625rem}
   .scene{height:auto}
   .stage{position:relative;height:auto;min-height:0;padding-bottom:28px;opacity:1}
+  /* phones: scenes stack, so each one fades in from and out to black over a short band */
+  .stage::before,.stage::after{display:block;height:90px;opacity:1}
+  .hero .stage::before{display:none}
+  .finale::before{content:"";position:absolute;inset:0 0 auto;z-index:3;height:110px;pointer-events:none;background:linear-gradient(#060303,rgba(6,3,3,0))}
   .hero .stage{height:100svh}
   .bigname{font-size:37vw;top:42%;transform:translate(-50%,-50%)}
   .person{height:64%;transform:translateX(-50%)}

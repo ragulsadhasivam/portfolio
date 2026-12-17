@@ -218,12 +218,15 @@
   const update = () => {
     ticking = false;
     const vh = innerHeight, pin = !flat.matches && !reduce;
+    // the closing scene arrives like the others: see-through at the top while it slides in over the projects
+    const fin = document.querySelector('.finale');
+    if (fin) fin.style.setProperty('--in', pin ? clamp((vh - fin.getBoundingClientRect().top) / vh).toFixed(3) : '1');
     scenes.forEach((s, idx) => {
       if (!pin) { s.style.setProperty('--p', idx === 0 ? '0' : '1'); s.style.setProperty('--in', '1'); s.style.setProperty('--out', '0'); return; }   // phones: final state
       const r = s.getBoundingClientRect(), span = Math.max(1, r.height - vh), p = clamp(-r.top / span);
       s.style.setProperty('--p', p.toFixed(4));
       // a scene fades in while it slides up over the one before, so there is never an empty screen between two scenes
-      s.style.setProperty('--in', idx === 0 ? '1' : clamp((vh - r.top) / (vh * 0.55)).toFixed(3));
+      s.style.setProperty('--in', idx === 0 ? '1' : clamp((vh - r.top) / vh).toFixed(3));
       s.style.setProperty('--out', '0');
       // the hand rests on the newest year, then sweeps back to the first one
       if (s === journey && held < 0) {
@@ -272,6 +275,6 @@
     ['home', 'universe', 'journey', 'work', 'about', 'contact'].forEach((id) => { const s = document.getElementById(id); if (s) so.observe(s); });
     const fin = $('.finale'), nav = $('.nav');
     new IntersectionObserver(([e]) => nav.classList.toggle('solid', e.isIntersecting), { rootMargin: '0px 0px -92% 0px' }).observe(fin);   // dark bar over the cream scene
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { fin.classList.add('in'); o.disconnect(); } }, { rootMargin: '0px 0px -50% 0px' }).observe(fin);   // once its top reaches mid-screen
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { fin.classList.add('in'); o.disconnect(); } }, { rootMargin: '0px 0px -88% 0px' }).observe(fin);   // once it has nearly reached the top
   } else $('.finale').classList.add('in');
 })();
