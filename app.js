@@ -129,6 +129,18 @@
       v.src = w.video; if (w.poster) v.poster = w.poster;
       v.controls = true; v.loop = true; v.muted = true; v.playsInline = true; v.autoplay = !reduce;
       v.setAttribute('aria-label', w.title);
+      v.preload = 'auto';
+      // a spinner until the first frame is ready, and a message if the video cannot load
+      vMedia.classList.add('loading');
+      const ready = () => vMedia.classList.remove('loading');
+      v.addEventListener('canplay', ready, { once: true });
+      v.addEventListener('playing', ready, { once: true });
+      v.addEventListener('error', () => {
+        ready(); vMedia.textContent = '';
+        const d = document.createElement('div'); d.className = 'v-empty';
+        d.append(text('span', 'This video could not load.'), text('span', 'Please check your connection and try again.'));
+        vMedia.appendChild(d);
+      }, { once: true });
       vMedia.appendChild(v);
     } else {
       const d = document.createElement('div'); d.className = 'v-empty';
@@ -263,6 +275,16 @@
       if (Math.abs(tx - x) + Math.abs(ty - y) > 0.002) requestAnimationFrame(step); else run = false;
     };
     addEventListener('pointermove', (e) => { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; if (!run) { run = true; requestAnimationFrame(step); } }, { passive: true });
+  }
+
+  /* ---------- images: start loading a scene's card images well before it reaches the screen ---------- */
+  if ('IntersectionObserver' in window) {
+    const early = new IntersectionObserver((entries, o) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.querySelectorAll('img[loading="lazy"]').forEach((img) => { img.loading = 'eager'; });
+      o.unobserve(e.target);
+    }), { rootMargin: '150% 0px' });
+    ['universe', 'journey', 'work'].forEach((id) => { const s = document.getElementById(id); if (s) early.observe(s); });
   }
 
   /* ---------- nav: current section; closing scene: glitch transition on arrival ---------- */
